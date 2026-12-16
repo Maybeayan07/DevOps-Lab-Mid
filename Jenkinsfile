@@ -87,7 +87,7 @@ pipeline {
                 '''
 
                 script {
-                    if (env.TEST_EXIT_CODE != '0') {
+                    if (readFile('.pytest-exit-code').trim() != '0') {
                         error('Automated tests failed. Report was generated, archived and sent.')
                     }
                 }
