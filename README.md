@@ -561,8 +561,56 @@ git push origin main
 
 
 GitHub: https://github.com/Maybeayan07/DevOps-Lab-Mid
+## 15. Assignment 3 - Jenkins Pipeline Automation
 
+### Jenkins Architecture
 
+- Jenkins Controller: `fa23-bai-027-jenkins-controller`
+- Jenkins Agent: `fa23-bai-027-jenkins-agent`
+- Agent Node and Label: `fa23-bai-027-linux`
+- Pipeline Job: `fa23-bai-027-assignment-pipeline`
+- Controller Volume: `fa23-bai-027-jenkins-home`
+- Agent Workspace Volume: `fa23-bai-027-agent-workspace`
 
+The Controller manages jobs, queues, and build history. The separate Linux Agent executes pipeline stages.
 
+### Jenkins Pipeline Stages
 
+The root `Jenkinsfile` defines these seven stages:
+
+1. Checkout
+2. Environment Check
+3. Install Dependencies
+4. Test
+5. Generate Report
+6. Archive Artifacts
+7. Send Report
+
+The pipeline runs on the agent labelled `fa23-bai-027-linux`. SCM polling checks the GitHub repository for changes.
+
+### Local Report Receiver
+
+Start the receiver on the Windows host:
+
+```powershell
+python report_receiver.py
+```
+
+The receiver listens on port `5001`.
+
+Agent report endpoint:
+
+`http://host.docker.internal:5001/report`
+
+### Build Artifacts
+
+The Jenkins pipeline generates and archives:
+
+- `test-report.json` — JSON report containing actual test results.
+- `pytest-results.xml` — JUnit XML test results.
+
+Failed tests cause the Jenkins build to fail after report generation, archiving, and delivery.
+
+### Assignment 3 Notes
+
+The Assignment 3 Jenkins pipeline replaces the GitHub Actions CI workflow for this assignment. The original Midterm application and automated tests are reused.
