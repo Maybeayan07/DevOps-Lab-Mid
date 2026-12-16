@@ -21,7 +21,7 @@ def validate_submission(data):
     title = data.get("title", "").strip()
     submission_url = data.get("submission_url", "").strip()
 
-    if not name or not title or not submission_url:
+    if not name or not reg_no or not title or not submission_url:
         return False, "All fields are required."
 
     try:
