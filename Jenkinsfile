@@ -1,4 +1,4 @@
-﻿pipeline {
+pipeline {
     agent {
         label 'fa23-bai-027-linux'
     }
