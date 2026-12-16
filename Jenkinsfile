@@ -46,17 +46,20 @@ pipeline {
         }
 
         stage('Test') {
-            steps {
-                script {
-                    env.TEST_EXIT_CODE = sh(
-                        script: '.venv-ci/bin/python -m pytest tests/ -v --junitxml=pytest-results.xml',
-                        returnStatus: true
-                    ).toString()
+    steps {
+        script {
+            sh '''
+                set +e
+                .venv-ci/bin/python -m pytest tests/ -v --junitxml=pytest-results.xml
+                echo $? > .pytest-exit-code
+                exit 0
+            '''
 
-                    echo "Pytest exit code: ${env.TEST_EXIT_CODE}"
-                }
-            }
+            env.TEST_EXIT_CODE = readFile('.pytest-exit-code').trim()
+            echo "Pytest exit code: ${env.TEST_EXIT_CODE}"
         }
+    }
+}
 
         stage('Generate Report') {
             steps {
