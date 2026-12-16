@@ -1,616 +1,329 @@
-\# DevOps Lab Mid Assignment
+# DevOps Lab Mid Assignment
 
-\## Automated CI Pipeline with Pytest and Local Test Report Delivery
+## Assignment Submission Portal with Jenkins CI/CD Pipeline
 
+**Course:** DevOps for Cloud Computing (CSC418)  
+**University:** COMSATS University Islamabad – Attock Campus  
+**Registration Number:** FA23-BAI-027  
+**Repository:** [Maybeayan07/DevOps-Lab-Mid](https://github.com/Maybeayan07/DevOps-Lab-Mid)
 
+---
 
-\*\*Course:\*\* DevOps for Cloud Computing (CSC418)  
+## 1. Project Overview
 
-\*\*University:\*\* COMSATS University Islamabad – Attock Campus  
-
-\*\*Repository:\*\* \[Maybeayan07/DevOps-Lab-Mid](https://github.com/Maybeayan07/DevOps-Lab-Mid)
-
-
-
-\---
-
-
-
-\## 1. Project Overview
-
-
-
-This project implements a Flask-based Assignment Submission Portal with an automated Continuous Integration (CI) pipeline using GitHub Actions.
-
-
+This project implements a Flask-based Assignment Submission Portal with automated testing and a Jenkins CI pipeline.
 
 The application allows students to submit assignment details, validates the required information, and displays valid submissions.
 
+For Assignment 3, the project uses a separate Jenkins Controller and Linux Agent running in Docker containers. The Jenkins pipeline automatically checks the GitHub repository, installs dependencies, executes Pytest test cases, generates a JSON test report, archives build artifacts, and sends the report to a local Flask receiver running on the Windows host.
 
+The pipeline also handles failed test executions: reports are generated, archived, and delivered before the build is marked as failed.
 
-The CI pipeline automatically executes three test cases whenever code is pushed to the `main` branch. Test results are converted into a JSON report and automatically delivered to a local HTTP receiver running on the developer's computer.
+## 2. Application Features
 
+- Assignment submission form.
+- Student name, registration number, assignment title, and submission URL fields.
+- Required-field validation.
+- HTTP/HTTPS URL validation.
+- Display of successfully submitted assignments.
+- Automated testing using Pytest.
+- JSON test report generation.
+- Local HTTP report receiver.
+- Jenkins-based continuous integration.
+- Separate Jenkins Controller and Agent.
+- Automatic GitHub change detection through SCM polling.
+- Build artifact archiving.
+- Reporting for both successful and failed test executions.
 
+## 3. Technologies Used
 
-\## 2. Features
+- Python 3.13
+- Flask
+- Pytest
+- Jenkins
+- Docker
+- Git and GitHub
+- Linux Jenkins Agent
+- Groovy (Jenkinsfile)
+- JSON
+- PowerShell
 
-
-
-\- Assignment submission form.
-
-\- Student name, registration number, assignment title, and submission URL fields.
-
-\- Required-field validation.
-
-\- HTTP/HTTPS URL validation.
-
-\- Display of successfully submitted assignments.
-
-\- Automated testing with Pytest.
-
-\- GitHub Actions CI workflow.
-
-\- Self-hosted GitHub Actions runner on Windows.
-
-\- Automatic test report delivery to a local Flask receiver.
-
-\- JSON test report containing repository, branch, commit SHA, pipeline run ID, timestamp, test results, and overall status.
-
-\- Both successful and failed test reports are delivered automatically.
-
-
-
-\## 3. Technologies Used
-
-
-
-\- Python 3.13
-
-\- Flask
-
-\- Pytest
-
-\- Git and GitHub
-
-\- GitHub Actions
-
-\- Self-hosted Windows Runner
-
-\- JSON
-
-\- PowerShell
-
-
-
-\## 4. Project Structure
-
-
+## 4. Project Structure
 
 ```text
-
 DevOps-Lab-Mid/
-
 │
-
 ├── app.py
-
-├── report\_receiver.py
-
-├── run\_tests.py
-
+├── report_receiver.py
+├── generate_report.py
+├── run_tests.py
 ├── requirements.txt
-
+├── Jenkinsfile
+├── Dockerfile.agent
 ├── README.md
-
 ├── .gitignore
-
 │
-
 ├── templates/
-
 │   └── index.html
-
 │
-
 ├── tests/
-
-│   └── test\_app.py
-
+│   └── test_app.py
 │
-
-└── .github/
-
-&#x20;   └── workflows/
-
-&#x20;       └── ci.yml
-
+└── Assignment-3-Evidence/
 ```
 
+## 5. Installation and Application Setup
 
-
-\## 5. Installation and Setup
-
-
-
-\### Step 1: Clone the Repository
-
-
+### Step 1: Clone the Repository
 
 ```bash
-
 git clone https://github.com/Maybeayan07/DevOps-Lab-Mid.git
-
 cd DevOps-Lab-Mid
-
 ```
 
-
-
-\### Step 2: Create a Virtual Environment
-
-
+### Step 2: Create a Virtual Environment
 
 ```powershell
-
 python -m venv venv
-
 ```
-
-
 
 Activate it:
 
-
-
 ```powershell
-
-.\\venv\\Scripts\\Activate.ps1
-
+.\venv\Scripts\Activate.ps1
 ```
 
+### Step 3: Install Dependencies
 
-
-\### Step 3: Install Dependencies
-
-
-
-```bash
-
+```powershell
 pip install -r requirements.txt
-
 ```
 
+### Step 4: Run the Application
 
-
-\## 6. Run the Application
-
-
-
-Start the Flask application:
-
-
-
-```bash
-
+```powershell
 python app.py
-
 ```
 
-
-
-Open the following URL in your browser:
-
-
+Open:
 
 ```text
-
 http://127.0.0.1:5000
-
 ```
 
+## 6. Automated Tests
 
+Run the test suite locally:
 
-\## 7. Run Automated Tests
-
-
-
-Execute the test suite:
-
-
-
-```bash
-
+```powershell
 python -m pytest tests/ -v
-
 ```
 
+### Test Cases
 
+1. **Valid Submission:** Verifies that a valid assignment submission is accepted and displayed.
+2. **Missing Registration Number:** Verifies that a submission without a registration number is rejected.
+3. **Invalid Submission URL:** Verifies that an invalid URL is rejected and not saved.
 
-\### Test Cases
+## 7. Jenkins Architecture
 
+The Assignment 3 CI environment uses two separate Docker containers.
 
+### Jenkins Controller
 
-1\. \*\*Valid Submission:\*\* Verifies that a valid assignment submission is accepted and displayed.
+- Container: `fa23-bai-027-jenkins-controller`
+- Manages jobs, build queues, configuration, and build history.
+- Built-in executors configured to `0`.
+- Uses a separate persistent Docker volume.
 
-2\. \*\*Missing Registration Number:\*\* Verifies that submissions with a missing registration number are rejected.
+### Jenkins Agent
 
-3\. \*\*Invalid Submission URL:\*\* Verifies that an invalid URL is rejected and not saved.
+- Container: `fa23-bai-027-jenkins-agent`
+- Node and label: `fa23-bai-027-linux`
+- Configured with one executor.
+- Executes pipeline stages and automated tests.
+- Uses a separate persistent workspace volume.
 
+### Docker Resources
 
+| Resource | Configuration |
+|---|---|
+| Docker Network | `fa23-bai-027-jenkins-network` |
+| Controller Volume | `fa23-bai-027-jenkins-home` |
+| Agent Volume | `fa23-bai-027-agent-workspace` |
+| Controller CPU Limit | 1 CPU |
+| Controller Memory Limit | 1200 MB |
+| Agent CPU Limit | 1 CPU |
+| Agent Memory Limit | 768 MB |
 
-\## 8. Automated CI Pipeline
+The Controller manages pipeline execution while the connected Agent performs the actual build tasks.
 
+## 8. Jenkins Pipeline
 
+The root `Jenkinsfile` defines exactly seven stages:
 
-The GitHub Actions workflow is located at:
+1. **Checkout** – Retrieves the latest source code from GitHub.
+2. **Environment Check** – Displays build, agent, workspace, and environment information.
+3. **Install Dependencies** – Creates a Python virtual environment and installs project dependencies.
+4. **Test** – Executes the Pytest test suite and generates JUnit XML results.
+5. **Generate Report** – Generates a JSON report using actual test results.
+6. **Archive Artifacts** – Archives `test-report.json` and `pytest-results.xml`.
+7. **Send Report** – Sends the JSON report to the local Flask receiver.
 
-
+The pipeline runs on the agent labelled:
 
 ```text
-
-.github/workflows/ci.yml
-
+fa23-bai-027-linux
 ```
 
+### Automatic Trigger
 
+The Jenkins job uses SCM polling:
 
-The pipeline is triggered automatically on every push to the `main` branch. It can also be started manually using `workflow\_dispatch`.
-
-
-
-Pipeline execution steps:
-
-
-
-1\. Checkout the repository.
-
-2\. Set up Python 3.13.
-
-3\. Create a CI virtual environment.
-
-4\. Install project dependencies.
-
-5\. Execute automated tests.
-
-6\. Generate test results.
-
-7\. Send the JSON report to the local report receiver.
-
-
-
-The workflow uses a self-hosted Windows runner so that the CI job can communicate with the local report receiver.
-
-
-
-\## 9. Local Test Report Receiver
-
-
-
-Start the local report receiver in a separate PowerShell terminal:
-
-
-
-```powershell
-
-python report\_receiver.py
-
+```groovy
+pollSCM('H/2 * * * *')
 ```
 
+Jenkins checks the GitHub repository for changes approximately every two minutes.
 
+## 9. Local Test Report Receiver
 
-The receiver runs at:
+The Flask report receiver runs on the Windows host, outside the Docker containers.
 
-
-
-```text
-
-http://127.0.0.1:5001
-
-```
-
-
-
-Health check endpoint:
-
-
-
-```text
-
-http://127.0.0.1:5001/health
-
-```
-
-
-
-The report endpoint accepts POST requests at:
-
-
-
-```text
-
-http://127.0.0.1:5001/report
-
-```
-
-
-
-The receiver automatically saves incoming reports to:
-
-
-
-```text
-
-test-report.json
-
-```
-
-
-
-The generated report is excluded from Git using `.gitignore`.
-
-
-
-\## 10. Automatic Test Report Contents
-
-
-
-Each report contains:
-
-
-
-\- Repository name
-
-\- Branch name
-
-\- Commit SHA
-
-\- GitHub Actions run ID
-
-\- Timestamp
-
-\- Individual test names
-
-\- Test results
-
-\- Failure messages
-
-\- Total tests
-
-\- Passed tests
-
-\- Failed tests
-
-\- Skipped tests
-
-\- Overall pipeline status
-
-
-
-Example report summary:
-
-
-
-```json
-
-{
-
-&#x20; "total": 3,
-
-&#x20; "passed": 3,
-
-&#x20; "failed": 0,
-
-&#x20; "skipped": 0,
-
-&#x20; "status": "passed"
-
-}
-
-```
-
-
-
-Failed test runs are also reported before the test runner exits with a failure status.
-
-
-
-\## 11. Self-Hosted Runner Setup
-
-
-
-A Windows self-hosted runner is configured through:
-
-
-
-\*\*GitHub Repository → Settings → Actions → Runners\*\*
-
-
-
-The runner must remain online while GitHub Actions jobs are executing.
-
-
-
-The local report receiver must also remain running so that the pipeline can deliver its report.
-
-
-
-\## 12. CI Demonstration and Results
-
-
-
-The pipeline was tested through three stages:
-
-
-
-\### Stage 1: Successful Execution
-
-
-
-All three automated test cases passed, and the JSON report was successfully delivered to the local receiver.
-
-
-
-\### Stage 2: Intentional Failure
-
-
-
-A temporary URL-validation defect was introduced in the application. The CI pipeline detected the defect:
-
-
-
-\- Total tests: 3
-
-\- Passed: 2
-
-\- Failed: 1
-
-\- Overall status: Failed
-
-
-
-The failing test report was automatically delivered and saved locally.
-
-
-
-\### Stage 3: Bug Fix and Successful Execution
-
-
-
-The URL-validation condition was corrected and pushed to GitHub.
-
-
-
-The final CI execution confirmed:
-
-
-
-\- Total tests: 3
-
-\- Passed: 3
-
-\- Failed: 0
-
-\- Overall status: Passed
-
-
-
-The updated successful JSON report was automatically saved on the local computer.
-
-
-
-\## 13. Running the Complete System
-
-
-
-Keep these three processes available:
-
-
-
-\*\*Terminal 1 – Local Report Receiver\*\*
-
-
-
-```powershell
-
-python report\_receiver.py
-
-```
-
-
-
-\*\*Terminal 2 – Self-Hosted GitHub Runner\*\*
-
-
-
-```powershell
-
-cd C:\\actions-runner
-
-.\\run.cmd
-
-```
-
-
-
-\*\*Terminal 3 – Project Commands\*\*
-
-
-
-Use this terminal to run tests, modify application code, commit changes, and push updates:
-
-
-
-```powershell
-
-git add .
-
-git commit -m "Update application"
-
-git push origin main
-
-```
-
-
-
-\---
-
-
-
-\## 14. Repository
-
-
-
-GitHub: https://github.com/Maybeayan07/DevOps-Lab-Mid
-## 15. Assignment 3 - Jenkins Pipeline Automation
-
-### Jenkins Architecture
-
-- Jenkins Controller: `fa23-bai-027-jenkins-controller`
-- Jenkins Agent: `fa23-bai-027-jenkins-agent`
-- Agent Node and Label: `fa23-bai-027-linux`
-- Pipeline Job: `fa23-bai-027-assignment-pipeline`
-- Controller Volume: `fa23-bai-027-jenkins-home`
-- Agent Workspace Volume: `fa23-bai-027-agent-workspace`
-
-The Controller manages jobs, queues, and build history. The separate Linux Agent executes pipeline stages.
-
-### Jenkins Pipeline Stages
-
-The root `Jenkinsfile` defines these seven stages:
-
-1. Checkout
-2. Environment Check
-3. Install Dependencies
-4. Test
-5. Generate Report
-6. Archive Artifacts
-7. Send Report
-
-The pipeline runs on the agent labelled `fa23-bai-027-linux`. SCM polling checks the GitHub repository for changes.
-
-### Local Report Receiver
-
-Start the receiver on the Windows host:
+Start it in a separate PowerShell terminal:
 
 ```powershell
 python report_receiver.py
 ```
 
-The receiver listens on port `5001`.
+The receiver listens on:
 
-Agent report endpoint:
+```text
+http://0.0.0.0:5001
+```
 
-`http://host.docker.internal:5001/report`
+Health check:
 
-### Build Artifacts
+```text
+http://127.0.0.1:5001/health
+```
 
-The Jenkins pipeline generates and archives:
+The Jenkins Agent sends reports to:
 
-- `test-report.json` — JSON report containing actual test results.
-- `pytest-results.xml` — JUnit XML test results.
+```text
+http://host.docker.internal:5001/report
+```
 
-Failed tests cause the Jenkins build to fail after report generation, archiving, and delivery.
+The receiver accepts POST requests and saves the received JSON report as:
 
-### Assignment 3 Notes
+```text
+test-report.json
+```
 
-The Assignment 3 Jenkins pipeline replaces the GitHub Actions CI workflow for this assignment. The original Midterm application and automated tests are reused.
+The report file is excluded from Git through `.gitignore`.
+
+## 10. Test Report Contents
+
+Each generated JSON report contains:
+
+- Repository name
+- Branch name
+- Commit SHA
+- Jenkins build run ID
+- Timestamp
+- Individual test names and results
+- Failure messages
+- Total tests
+- Passed tests
+- Failed tests
+- Skipped tests
+- Overall test status
+
+Example report summary:
+
+```json
+{
+  "total": 3,
+  "passed": 3,
+  "failed": 0,
+  "skipped": 0,
+  "status": "passed"
+}
+```
+
+The pipeline generates, archives, and sends the report even when tests fail. After report delivery, a failed test execution causes the Jenkins build to be marked as failed.
+
+## 11. Pipeline Execution and Verification
+
+The Jenkins pipeline was verified through successful and failed executions.
+
+### Successful Execution
+
+The final corrected execution completed with:
+
+- Total tests: 3
+- Passed: 3
+- Failed: 0
+- Skipped: 0
+- Overall status: Passed
+
+### Intentional Failure
+
+A temporary defect was introduced in the registration-number validation logic.
+
+The pipeline detected the failing test, generated the failure report, archived the artifacts, and delivered the report to the local receiver. The Jenkins build was correctly marked as failed.
+
+### Bug Fix and Final Successful Execution
+
+The registration-number validation was restored and the corrected code was pushed to GitHub.
+
+The final successful Jenkins execution confirmed that all three tests passed.
+
+## 12. Agent Availability and Queue Verification
+
+The Controller and Agent were tested separately to demonstrate distributed execution.
+
+- The Agent container was stopped while the Controller remained running.
+- A pipeline build was triggered while the Agent was offline.
+- Jenkins displayed the build waiting for the required Agent.
+- The Agent container was restarted.
+- The queued build was assigned to the Agent and executed successfully.
+
+This verified that the Controller manages the queue and the Agent executes the pipeline.
+
+## 13. Resource Monitoring
+
+Docker resource usage was inspected using:
+
+```powershell
+docker stats
+```
+
+This verified CPU and memory consumption for the separate Jenkins Controller and Agent containers.
+
+## 14. Build Artifacts
+
+The Jenkins pipeline archives the following files:
+
+| Artifact | Description |
+|---|---|
+| `pytest-results.xml` | JUnit XML test execution results |
+| `test-report.json` | Generated JSON report with actual test results |
+
+These artifacts are available in the Jenkins build record.
+
+## 15. Evidence
+
+Screenshots and verification results for Assignment 3 are documented in:
+
+```text
+Assignment-3-Evidence.pdf
+```
+
+The evidence includes Docker containers, Controller and Agent configuration, pipeline stages, successful and failed builds, archived artifacts, report delivery, Agent queue behavior, and Docker resource monitoring.
+
+## 16. Repository
+
+GitHub Repository:
+
+https://github.com/Maybeayan07/DevOps-Lab-Mid
