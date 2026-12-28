@@ -1,0 +1,35 @@
+name: csc418-027
+services:
+  portal:
+    build: .
+    image: "${PORTAL_IMAGE:-csc418-027-portal:compose}"
+    # Local 'up -d' builds the source. Jenkins explicitly selects its tested SHA.
+    pull_policy: "${PORTAL_PULL_POLICY:-build}"
+    environment:
+      DATA_DIR: /data
+      PORT: "5000"
+    ports:
+      - "127.0.0.1:8091:5000"
+    volumes:
+      - submissions:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "healthcheck.py"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+      start_period: 10s
+
+  test:
+    image: "${PORTAL_IMAGE:-csc418-027-portal:compose}"
+    pull_policy: never
+    profiles: ["tests"]
+    environment:
+      DATA_DIR: /tmp/portal-tests
+      SEND_EMAIL: "0"
+    command: ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider",
+              "--junitxml=/tmp/results.xml", "--junit-prefix=compose", "tests"]
+
+volumes:
+  submissions:
+    name: csc418-027-submissions

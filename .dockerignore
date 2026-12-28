@@ -1,0 +1,19 @@
+# Only the files needed by the portal and its three tests enter the build context.
+**
+!Dockerfile
+!.dockerignore
+!app.py
+!healthcheck.py
+!requirements.txt
+!templates/
+templates/*
+!templates/index.html
+!tests/
+tests/*
+!tests/test_app.py
+**/__pycache__/
+**/*.pyc
+**/.env*
+**/*.key
+**/*.pem
+**/*.sqlite3*

@@ -6,3 +6,13 @@ test-report.json
 .env
 .venv-ci/
 pytest-results.xml
+
+# CSC418 final
+.venv/
+.env.*
+*.sqlite3*
+*.db
+data/
+csc418-junit-*.xml
+*.pem
+*.key
