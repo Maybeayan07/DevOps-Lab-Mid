@@ -149,8 +149,13 @@ pipeline {
                     }
                     String target = "${env.HUB_REPO}:${env.LAB_SHA}"
                     runCommand("docker tag ${env.PORTAL_IMAGE} ${target}")
-                    withDockerRegistry(credentialsId: 'dockerhub-ci', url: 'https://index.docker.io/v1/') {
-                        runCommand("docker push ${target}")
+                    // Jenkins isolates registry credentials in a temporary Docker config.
+                    // Resolve the agent's engine before switching to that config.
+                    String engine = outputOf('docker context inspect --format "{{.Endpoints.docker.Host}}"')
+                    withEnv(["DOCKER_HOST=${engine}", 'DOCKER_CONTEXT=']) {
+                        withDockerRegistry(credentialsId: 'dockerhub-ci', url: 'https://index.docker.io/v1/') {
+                            runCommand("docker push ${target}")
+                        }
                     }
                     echo "Image ${target} at https://hub.docker.com/r/${env.HUB_REPO}/tags"
                 } else {
